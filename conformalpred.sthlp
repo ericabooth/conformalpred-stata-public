@@ -40,37 +40,38 @@
 ordinary {help regress} or {help poisson} fit.  It randomly splits the
 estimation sample into a training half and a calibration half, refits the
 model on the training half, measures how wrong those predictions are on the
-calibration half, and then widens every prediction by the calibration
-quantile of those errors.  The result is a pair of new variables,
-{cmd:cp_lower} and {cmd:cp_upper} (or your {cmd:prefix()}), holding an
-interval for every observation the model can predict for {hline 2} including
-observations with a missing outcome, which makes out-of-sample scoring easy.
+calibration half, and then puts a band of plus or minus the calibration
+quantile of those errors around every prediction.  The result is a pair of
+new variables, {cmd:cp_lower} and {cmd:cp_upper} (or your {cmd:prefix()}),
+that contain the interval bounds for every observation the model can predict
+for, including observations with a missing outcome, which makes
+out-of-sample scoring easy.
 
 {pstd}
 Unlike the textbook prediction interval from {cmd:predict, stdf}, the
 conformal interval does not assume normal, homoskedastic errors.  Its
-coverage guarantee holds in finite samples for {it:any} error distribution,
+stated coverage holds in finite samples for {it:any} error distribution,
 so long as the new observations are exchangeable with (drawn like) the
 calibration data.  This is the split-conformal method described in the
 Shafer and Vovk (2008) tutorial.
 
 
 {marker why}{...}
-{title:Why the calibration quantile guarantees coverage}
+{title:Why the calibration quantile gives the stated coverage}
 
 {pstd}
 Suppose you have 99 calibration observations and one new observation, all
 drawn from the same population.  Compute the absolute prediction error for
 each of the 100.  Because the new point is statistically indistinguishable
-from the calibration points, its error is equally likely to land at any rank
-among the 100 {hline 2} rank 1, rank 50, or rank 100.  So the chance that
+from the calibration points, its error is equally likely to have any rank
+among the 100, whether rank 1, rank 50, or rank 100.  So the chance that
 the new error exceeds the 90th-smallest calibration error is at most about
 10 percent, {it:whatever} the error distribution looks like.  Turning that
 around: an interval of plus-or-minus the ceil((1-alpha)(n+1))-th smallest
 calibration error covers the new outcome with probability at least 1-alpha.
-No normality, no symmetry, no variance formula {hline 2} only the ranking
-argument, which is why the guarantee is exact in finite samples and free of
-distributional assumptions.
+The argument needs no normality, no symmetry, and no variance formula, only
+the ranks, which is why the coverage result is exact in finite samples and
+free of distributional assumptions.
 
 
 {marker options}{...}
@@ -88,18 +89,19 @@ estimation sample, then refits on the training half.{p_end}
 
 {phang}{cmd:alpha(}{it:#}{cmd:)} sets the miscoverage rate, strictly between
 0 and 1.  {cmd:alpha(0.1)} targets 90 percent coverage.  Small alphas need
-enough calibration observations: the exact guarantee requires
+enough calibration observations: exact coverage requires
 ceil((1-alpha)(n+1)) <= n; otherwise the maximum residual is used and a
 note is shown.{p_end}
 
 {phang}{cmd:seed(}{it:#}{cmd:)} seeds Stata's random-number generator before
-the split.  Without it the split {hline 2} and therefore the bounds
-{hline 2} change on every run.  Always set it in reproducible work.{p_end}
+the split.  Without it, the split, and therefore the bounds, change on
+every run.  Always set it in reproducible work.{p_end}
 
 {phang}{cmd:split(}{it:#}{cmd:)} is the expected fraction of the estimation
-sample assigned to training, strictly between 0 and 1; the remainder
-calibrates.  The default 0.5 is the usual choice: more training sharpens the
-point predictions, more calibration steadies the quantile.{p_end}
+sample assigned to training, strictly between 0 and 1; the remainder is
+used for calibration.  The default 0.5 is the usual choice: a larger
+training share gives more precise point predictions, and a larger
+calibration share gives a less variable quantile.{p_end}
 
 {phang}{cmd:prefix(}{it:name}{cmd:)} names the generated variables
 {it:name}{cmd:_lower} and {it:name}{cmd:_upper}.  They must not already
@@ -123,7 +125,7 @@ exist.  Default is {cmd:cp}.{p_end}
 {p2colreset}{...}
 
 {pstd}
-After {cmd:conformalpred} runs, {cmd:e()} holds the training-half fit of the
+After {cmd:conformalpred} runs, {cmd:e()} contains the training-half fit of the
 wrapped command, not a full-sample fit.  Refit on the full sample if you
 need full-sample coefficients afterwards.
 
@@ -173,7 +175,7 @@ interval for a 0/1 outcome, and honest conformal treatment of binary
 outcomes needs conformal {it:sets}, not intervals.
 
 {pstd}
-{bf:Sample size.}  The exact guarantee needs ceil((1-alpha)(n+1)) <= n
+{bf:Sample size.}  Exact coverage needs ceil((1-alpha)(n+1)) <= n
 calibration observations, so alpha(0.1) needs at least 9 and alpha(0.05)
 at least 19.  Very small data sets (a few dozen observations) can also
 leave the training or calibration set empty after the random split, which
@@ -181,7 +183,7 @@ is an error.
 
 {pstd}
 {bf:Randomness.}  The split is random, so Q and the bounds vary across runs
-unless you set {cmd:seed()}.  The coverage guarantee holds on average over
+unless you set {cmd:seed()}.  The coverage result holds on average over
 splits either way, but reproducible work should fix the seed.
 
 {pstd}

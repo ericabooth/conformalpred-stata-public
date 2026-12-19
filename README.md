@@ -6,19 +6,20 @@ Split-conformal prediction intervals for Stata's `regress` and `poisson`.
 that do not rest on normal or homoskedastic errors. It randomly splits the
 estimation sample into a training half and a calibration half, refits the
 model on the training half, measures the absolute prediction errors on the
-calibration half, and widens every prediction by the calibration quantile of
-those errors. The output is two new variables — `cp_lower` and `cp_upper` by
-default — holding an interval for every observation the model can predict
-for, including observations whose outcome is missing (useful for scoring a
+calibration half, and puts a band of plus or minus the calibration quantile
+of those errors around every prediction. The output is two new variables,
+`cp_lower` and `cp_upper` by default, that contain the interval bounds for
+every observation the model can predict for, including observations whose outcome is missing (useful for scoring a
 holdout).
 
 The method is split-conformal prediction (Shafer & Vovk 2008). Its coverage
-guarantee is exact in finite samples and free of distributional assumptions:
-because a new observation drawn like the calibration data is equally likely
-to fall at any rank among the calibration errors, an interval of
+result is exact in finite samples and free of distributional assumptions:
+because the error of a new observation drawn like the calibration data is
+equally likely to have any rank among the calibration errors, an interval of
 plus-or-minus the ceil((1-alpha)(n+1))-th smallest calibration error covers
 the new outcome with probability at least 1-alpha. The only requirement is
-exchangeability — new points drawn like the calibration points.
+exchangeability, meaning that new points are drawn like the calibration
+points.
 
 Version 0.1.1 supports `regress` (intervals around the linear prediction)
 and `poisson` (intervals around the predicted count). Intervals have
@@ -66,7 +67,7 @@ the generated variables (default `cp`).
 | `r(depvar)` | dependent variable |
 | `r(prefix)` | prefix of the generated bound variables |
 
-After the call, `e()` holds the training-half fit, not a full-sample fit.
+After the call, `e()` contains the training-half fit, not a full-sample fit.
 
 ## Changelog
 
