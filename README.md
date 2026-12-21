@@ -79,6 +79,10 @@ After the call, `e()` contains the training-half fit, not a full-sample fit.
   documented seed). Results for commands without options are unchanged.
 - 0.1.0 (2026-07-06): first release.
 
+## Author
+
+Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com).
+
 ## License
 
 MIT. Copyright (c) 2026 Eric A. Booth. See `LICENSE`.

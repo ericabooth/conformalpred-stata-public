@@ -1,10 +1,10 @@
 * ==========================================================================
 * test_conformalpred.do -- test battery for conformalpred v0.1.1
-* Run in batch from any scratch directory:  stata-mp -b do test_conformalpred.do
+* Run in batch from the package folder (or set $pkgroot first):  stata-mp -b do test_conformalpred.do
 * All paths live in globals set here; nothing below is hard-coded.
 * ==========================================================================
 if "$pkgroot" == "" {
-    global pkgroot "/Users/ebooth/Documents/GitHub/Book Manuscript:Applied Evaluation-Stata/conformalpred-stata-public"
+    global pkgroot "`c(pwd)'"
 }
 adopath + "$pkgroot"
 
