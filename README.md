@@ -79,6 +79,14 @@ After the call, `e()` contains the training-half fit, not a full-sample fit.
   documented seed). Results for commands without options are unchanged.
 - 0.1.0 (2026-07-06): first release.
 
+## Companion book
+
+`conformalpred` is used in Chapter 7 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
+
 ## Author
 
 Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com).

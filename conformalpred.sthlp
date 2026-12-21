@@ -191,6 +191,18 @@ splits either way, but reproducible work should fix the seed.
 prediction.  {it:Journal of Machine Learning Research} 9: 371-421.
 
 
+{title:Companion book}
+
+{pstd}
+{cmd:conformalpred} is used in Chapter 7 of:
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
+
+
 {title:Author}
 
 {pstd}
