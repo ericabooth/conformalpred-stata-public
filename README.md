@@ -73,13 +73,9 @@ After the call, `e()` contains the training-half fit, not a full-sample fit.
 
 ## Changelog
 
-- 0.1.1 (2026-11-09): options inside `command()` now work. In 0.1.0 any
-  comma in `command()`, such as `vce(robust)` or `exposure()`, failed with
-  "option if not allowed" (r(198)) because the training refit appended
-  `if` after the options. The poisson help example now uses `nlsw88`
-  (the old `dollhill3` example had 10 observations and failed with the
-  documented seed). Results for commands without options are unchanged.
-- 0.1.0 (2026-07-06): first release.
+- **0.1.1** (2026-11-09): `command()` accepts estimation options such as
+  `vce(robust)` and `exposure()`.
+- **0.1.0** (2026-07-06): first release.
 
 ## Companion book
 

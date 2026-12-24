@@ -1,8 +1,8 @@
 *! version 0.1.1  2026-11-09  Eric A. Booth, Sr Researcher, Texas 2036
 *! conformalpred: split-conformal prediction intervals for regress and poisson
 *! Distribution-free finite-sample prediction intervals (Shafer & Vovk 2008).
-* 0.1.1  2026-11-09  options inside command() (e.g. vce(robust)) now work:
-*                    the training refit puts -if- before the comma.
+* 0.1.1  2026-11-09  command() accepts options such as vce(robust) and exposure()
+* 0.1.0  2026-07-06  first release
 program define conformalpred, rclass
     version 16.0
     // version 16.0: needs only long-stable features (syntax, tempvar,
