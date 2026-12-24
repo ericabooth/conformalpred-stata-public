@@ -33,7 +33,7 @@ you need reproducible bounds.
 From GitHub:
 
 ```stata
-net install conformalpred, from("https://raw.githubusercontent.com/ericabooth/conformalpred-stata-public/main/") replace force
+net install conformalpred, from("https://raw.githubusercontent.com/ericabooth/conformalpred-stata-public/main/") replace
 help conformalpred
 ```
 
