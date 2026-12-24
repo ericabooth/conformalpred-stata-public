@@ -37,6 +37,8 @@ net install conformalpred, from("https://raw.githubusercontent.com/ericabooth/co
 help conformalpred
 ```
 
+Requires Stata 16.0 or newer. No dependencies.
+
 ## Quick start
 
 ```stata
