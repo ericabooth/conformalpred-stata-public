@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.1  2026-11-09}{...}
+{* *! version 0.1.2  2026-12-27}{...}
 {viewerjumpto "Syntax" "conformalpred##syntax"}{...}
 {viewerjumpto "Description" "conformalpred##description"}{...}
 {viewerjumpto "Why it works" "conformalpred##why"}{...}
@@ -28,7 +28,7 @@
 {synopt :{cmd:alpha(}{it:#}{cmd:)}}miscoverage rate; target coverage is 1-{it:#}; default {cmd:alpha(0.05)}{p_end}
 {synopt :{cmd:seed(}{it:#}{cmd:)}}seed for the random training/calibration split; set it for reproducible bounds{p_end}
 {synopt :{cmd:split(}{it:#}{cmd:)}}fraction of the estimation sample used for training; default {cmd:split(0.5)}{p_end}
-{synopt :{cmd:prefix(}{it:name}{cmd:)}}stub for the two generated variables, {it:name}{cmd:_lower} and {it:name}{cmd:_upper}; default {cmd:prefix(cp)}{p_end}
+{synopt :{cmd:prefix(}{it:name}{cmd:)}}stub for the generated variables, {it:name}{cmd:_lower} and {it:name}{cmd:_upper}; default {cmd:prefix(cp)}{p_end}
 {synoptline}
 
 
@@ -52,8 +52,10 @@ Unlike the textbook prediction interval from {cmd:predict, stdf}, the
 conformal interval does not assume normal, homoskedastic errors.  Its
 stated coverage holds in finite samples for {it:any} error distribution,
 so long as the new observations are exchangeable with (drawn like) the
-calibration data.  This is the split-conformal method described in the
-Shafer and Vovk (2008) tutorial.
+calibration data.  This is the split-conformal method, introduced as the inductive
+confidence machine by Papadopoulos et al. (2002) and studied for regression by
+Lei et al. (2018).  Shafer and Vovk (2008) give a tutorial on conformal
+prediction in general.
 
 
 {marker why}{...}
@@ -82,7 +84,8 @@ It must begin with {cmd:regress} (abbreviations of three or more letters
 accepted) or {cmd:poisson}, followed by a dependent variable and any
 covariates or options, e.g. {cmd:command(regress wage educ exper, vce(robust))}.
 Weights go before the comma and options after it, as in the wrapped
-command; {cmd:conformalpred} passes the options to both fits.
+command; {cmd:conformalpred} passes the options to both fits.  Weights
+affect the fits only: the calibration quantile counts each observation once.
 It may not contain {cmd:if} or {cmd:in}; restrict the data in memory first.
 {cmd:conformalpred} runs the command once on the full sample to fix the
 estimation sample, then refits on the training half.{p_end}
@@ -127,7 +130,8 @@ exist.  Default is {cmd:cp}.{p_end}
 {pstd}
 After {cmd:conformalpred} runs, {cmd:e()} contains the training-half fit of the
 wrapped command, not a full-sample fit.  Refit on the full sample if you
-need full-sample coefficients afterwards.
+need full-sample coefficients afterwards.  If {cmd:conformalpred} stops with
+an error, {cmd:e()} is as it was before.
 
 
 {marker examples}{...}
@@ -167,7 +171,7 @@ holdout out of the fit, but predictions and bounds are still generated):{p_end}
 {bf:What the interval means.}  For {cmd:regress} the interval is centered on
 the linear prediction; for {cmd:poisson} it is centered on the predicted
 count (the conditional mean, {cmd:predict, n}) and brackets the observed
-count.  Both use symmetric absolute-error scores, so intervals have constant
+count; its lower bound can be negative.  Both use symmetric absolute-error scores, so intervals have constant
 width across observations; locally adaptive widths (normalized
 scores) are a possible extension.  {cmd:logit} is deliberately excluded:
 a plus-or-minus band around a predicted probability is not a meaningful
@@ -187,8 +191,27 @@ unless you set {cmd:seed()}.  The coverage result holds on average over
 splits either way, but reproducible work should fix the seed.
 
 {pstd}
-{bf:Reference.}  Shafer, G., and V. Vovk. 2008.  A tutorial on conformal
-prediction.  {it:Journal of Machine Learning Research} 9: 371-421.
+{bf:Factor variables.}  If a level of a factor variable does not occur in the
+training half, {cmd:predict} treats that level as the base level, so the
+bounds for its observations are centered in the wrong place.  Combine rare
+levels before you run {cmd:conformalpred}.
+
+{pstd}
+{bf:References.}
+
+{phang}
+Lei, J., M. G'Sell, A. Rinaldo, R. J. Tibshirani, and L. Wasserman. 2018.
+Distribution-free predictive inference for regression.
+{it:Journal of the American Statistical Association} 113(523): 1094-1111.{p_end}
+
+{phang}
+Papadopoulos, H., K. Proedrou, V. Vovk, and A. Gammerman. 2002.  Inductive
+confidence machines for regression.  In {it:Machine Learning: ECML 2002},
+345-356.  Berlin: Springer.{p_end}
+
+{phang}
+Shafer, G., and V. Vovk. 2008.  A tutorial on conformal
+prediction.  {it:Journal of Machine Learning Research} 9: 371-421.{p_end}
 
 
 {title:Companion book}

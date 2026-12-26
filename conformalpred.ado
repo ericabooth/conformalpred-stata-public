@@ -1,6 +1,8 @@
-*! version 0.1.1  2026-11-09  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.1.2  2026-12-27  Eric A. Booth, Sr Researcher, Texas 2036
 *! conformalpred: split-conformal prediction intervals for regress and poisson
-*! Distribution-free finite-sample prediction intervals (Shafer & Vovk 2008).
+*! Distribution-free finite-sample prediction intervals (Papadopoulos et al. 2002; Lei et al. 2018).
+* 0.1.2  2026-12-27  after an error, e() is as it was before the command; the
+*                    rank of the calibration quantile is computed to 1e-9
 * 0.1.1  2026-11-09  command() accepts options such as vce(robust) and exposure()
 * 0.1.0  2026-07-06  first release
 program define conformalpred, rclass
@@ -64,6 +66,10 @@ program define conformalpred, rclass
     * ---- seed for a reproducible split ------------------------------------
     if "`seed'" != "" set seed `seed'
 
+    * ---- keep the user's e(); it comes back if the command stops ----------
+    tempname ehold
+    _estimates hold `ehold', nullok restore
+
     * ---- fit once on the full sample to fix the estimation sample ---------
     quietly `supported' `spec' `opts'
     local depvar "`e(depvar)'"
@@ -101,7 +107,8 @@ program define conformalpred, rclass
     quietly generate byte `calmark' = (`train' == 0 & !missing(`resid'))
 
     * ---- conformal quantile: k-th order statistic, k=ceil((1-a)(n+1)) -----
-    local k = ceil((1 - `alpha') * (`n_calib' + 1))
+    * (less 1e-9, so that a product such as 0.58*50 = 29 is not rounded up)
+    local k = ceil((1 - `alpha') * (`n_calib' + 1) - 1e-9)
     if `k' > `n_calib' {
         display as text "note: calibration set too small for the exact" ///
             " (1-alpha) guarantee; using the maximum residual." ///
@@ -110,7 +117,7 @@ program define conformalpred, rclass
     }
     tempname sQ
     mata: st_numscalar(st_local("sQ"), ///
-        _conformalpred_q("`resid'", "`calmark'", `alpha'))
+        _conformalpred_q("`resid'", "`calmark'", `k'))
 
     * ---- interval bounds for every observation predict can reach ----------
     quietly generate double `prefix'_lower = `yhat' - `sQ'
@@ -134,6 +141,8 @@ program define conformalpred, rclass
     display as text "note: e() now holds the training-half fit of" ///
         " {bf:`supported'}."
 
+    _estimates unhold `ehold', not
+
     * ---- stored results ----------------------------------------------------
     return scalar Q               = `sQ'
     return scalar alpha           = `alpha'
@@ -149,16 +158,12 @@ end
 version 16.0
 mata:
 real scalar _conformalpred_q(string scalar rvar, string scalar tousev,
-                             real scalar alpha)
+                             real scalar k)
 {
     real colvector r
-    real scalar    n, k
 
     r = st_data(., rvar, tousev)
     r = sort(r, 1)
-    n = rows(r)
-    k = ceil((1 - alpha) * (n + 1))
-    if (k > n) k = n
     return(r[k])
 }
 end

@@ -7,12 +7,13 @@ that do not rest on normal or homoskedastic errors. It randomly splits the
 estimation sample into a training half and a calibration half, refits the
 model on the training half, measures the absolute prediction errors on the
 calibration half, and puts a band of plus or minus the calibration quantile
-of those errors around every prediction. The output is two new variables,
-`cp_lower` and `cp_upper` by default, that contain the interval bounds for
-every observation the model can predict for, including observations whose outcome is missing (useful for scoring a
-holdout).
+of those errors around every prediction. The new variables,
+`cp_lower` and `cp_upper` by default, contain the interval bounds for every
+observation the model can predict for, including observations whose outcome
+is missing (useful for scoring a holdout).
 
-The method is split-conformal prediction (Shafer & Vovk 2008). Its coverage
+The method is split-conformal prediction (Papadopoulos et al. 2002; Lei et al.
+2018). Its coverage
 result is exact in finite samples and free of distributional assumptions:
 because the error of a new observation drawn like the calibration data is
 equally likely to have any rank among the calibration errors, an interval of
@@ -21,7 +22,7 @@ the new outcome with probability at least 1-alpha. The only requirement is
 exchangeability, meaning that new points are drawn like the calibration
 points.
 
-Version 0.1.1 supports `regress` (intervals around the linear prediction)
+Version 0.1.2 supports `regress` (intervals around the linear prediction)
 and `poisson` (intervals around the predicted count). Intervals have
 constant width across observations; `logit` is excluded because a
 plus-or-minus band around a predicted probability is not a meaningful
@@ -70,9 +71,21 @@ the generated variables (default `cp`).
 | `r(prefix)` | prefix of the generated bound variables |
 
 After the call, `e()` contains the training-half fit, not a full-sample fit.
+If the command stops with an error, `e()` is as it was before.
+
+## References
+
+- Lei, J., M. G'Sell, A. Rinaldo, R. J. Tibshirani, and L. Wasserman. 2018.
+  Distribution-free predictive inference for regression. *Journal of the
+  American Statistical Association* 113(523): 1094-1111.
+- Papadopoulos, H., K. Proedrou, V. Vovk, and A. Gammerman. 2002. Inductive
+  confidence machines for regression. In *Machine Learning: ECML 2002*,
+  345-356. Berlin: Springer.
 
 ## Changelog
 
+- **0.1.2** (2026-12-27): after an error, `e()` is as it was before the
+  command. The rank of the calibration quantile is computed to 1e-9.
 - **0.1.1** (2026-11-09): `command()` accepts estimation options such as
   `vce(robust)` and `exposure()`.
 - **0.1.0** (2026-07-06): first release.

@@ -6,14 +6,14 @@ d distribution-free prediction intervals. It splits the estimation
 d sample, refits on the training half, takes the calibration quantile
 d of the absolute prediction errors, and writes lower and upper bound
 d variables whose stated coverage holds in finite samples and does not
-d depend on normal or homoskedastic errors (Shafer & Vovk 2008).
+d depend on normal or homoskedastic errors (Lei et al. 2018).
 d
 d Requires: Stata 16.0 or newer
 d
 d Author: Eric A. Booth, Sr Researcher, Texas 2036
 d Support: eric.a.booth@gmail.com
 d
-d Distribution-Date: 20261224
+d Distribution-Date: 20261227
 d
 f conformalpred.ado
 f conformalpred.sthlp
