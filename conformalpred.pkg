@@ -1,12 +1,14 @@
 v 3
-d conformalpred: Split-conformal prediction intervals for regress and poisson
+d conformalpred: compute split-conformal prediction intervals after regress or poisson
 d
-d conformalpred wraps an ordinary regress or poisson fit and adds
-d distribution-free prediction intervals. It splits the estimation
-d sample, refits on the training half, takes the calibration quantile
-d of the absolute prediction errors, and writes lower and upper bound
-d variables whose stated coverage holds in finite samples and does not
-d depend on normal or homoskedastic errors (Lei et al. 2018).
+d conformalpred wraps a regress or poisson model and adds prediction
+d intervals that do not assume normal or equal-variance errors. It splits
+d the estimation sample, refits on the training part, and takes a quantile
+d of the absolute prediction errors on the calibration part, so the
+d intervals reach the nominal coverage on average in finite samples, for
+d any error distribution, when the observations are exchangeable. Bounds
+d are also written for observations with a missing outcome, so holdout
+d data can be scored directly.
 d
 d Requires: Stata 16.0 or newer
 d
