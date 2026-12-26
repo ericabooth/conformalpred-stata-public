@@ -31,7 +31,11 @@ you need reproducible bounds.
 
 ## Install
 
-From GitHub:
+```stata
+ssc install conformalpred
+```
+
+To install the development version from this repository instead:
 
 ```stata
 net install conformalpred, from("https://raw.githubusercontent.com/ericabooth/conformalpred-stata-public/main/") replace
