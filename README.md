@@ -4,9 +4,9 @@ Split-conformal prediction intervals for Stata's `regress` and `poisson`.
 
 `conformalpred` wraps an ordinary regression and adds prediction intervals
 that do not rest on normal or homoskedastic errors. It randomly splits the
-estimation sample into a training half and a calibration half, refits the
-model on the training half, measures the absolute prediction errors on the
-calibration half, and puts a band of plus or minus the calibration quantile
+estimation sample into a training part and a calibration part (half each by
+default), refits the model on the training part, measures the absolute
+prediction errors on the calibration part, and puts a band of plus or minus the calibration quantile
 of those errors around every prediction. The new variables,
 `cp_lower` and `cp_upper` by default, contain the interval bounds for every
 observation the model can predict for, including observations whose outcome
@@ -14,7 +14,7 @@ is missing (useful for scoring a holdout).
 
 The method is split-conformal prediction (Papadopoulos et al. 2002; Lei et al.
 2018). Its coverage
-result is exact in finite samples and free of distributional assumptions:
+result holds in finite samples and needs no distributional assumption:
 because the error of a new observation drawn like the calibration data is
 equally likely to have any rank among the calibration errors, an interval of
 plus-or-minus the ceil((1-alpha)(n+1))-th smallest calibration error covers
