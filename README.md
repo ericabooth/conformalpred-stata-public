@@ -1,16 +1,17 @@
 # conformalpred
 
-Split-conformal prediction intervals for Stata's `regress` and `poisson`.
+`conformalpred` computes split-conformal prediction intervals for Stata's
+`regress` and `poisson`.
 
-`conformalpred` wraps an ordinary regression and adds prediction intervals
-that do not rest on normal or homoskedastic errors. It randomly splits the
+You give it an ordinary regression, and it adds prediction intervals that do not
+rest on normal or homoskedastic errors. The command randomly splits the
 estimation sample into a training part and a calibration part (half each by
 default), refits the model on the training part, measures the absolute
-prediction errors on the calibration part, and puts a band of plus or minus the calibration quantile
-of those errors around every prediction. The new variables,
+prediction errors on the calibration part, and puts a band of plus or minus the
+calibration quantile of those errors around every prediction. The new variables,
 `cp_lower` and `cp_upper` by default, contain the interval bounds for every
-observation the model can predict for, including observations whose outcome
-is missing (useful for scoring a holdout).
+observation the model can predict for. That includes observations whose outcome
+is missing, so you can score a holdout.
 
 The method is split-conformal prediction (Papadopoulos et al. 2002; Lei et al.
 2018). Its coverage
@@ -42,7 +43,7 @@ net install conformalpred, from("https://raw.githubusercontent.com/ericabooth/co
 help conformalpred
 ```
 
-Requires Stata 16.0 or newer. No dependencies.
+Requires Stata 16.0 or newer and no other packages.
 
 ## Quick start
 
