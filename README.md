@@ -75,7 +75,7 @@ the generated variables (default `cp`).
 | `r(depvar)` | dependent variable |
 | `r(prefix)` | prefix of the generated bound variables |
 
-After the call, `e()` contains the training-half fit, not a full-sample fit.
+After the call, `e()` contains the fit on the training part, not a full-sample fit.
 If the command stops with an error, `e()` is as it was before.
 
 ## References

@@ -2,7 +2,7 @@
 {* *! version 0.1.2  2026-12-27}{...}
 {viewerjumpto "Syntax" "conformalpred##syntax"}{...}
 {viewerjumpto "Description" "conformalpred##description"}{...}
-{viewerjumpto "Why it works" "conformalpred##why"}{...}
+{viewerjumpto "Why the calibration quantile gives the stated coverage" "conformalpred##why"}{...}
 {viewerjumpto "Options" "conformalpred##options"}{...}
 {viewerjumpto "Stored results" "conformalpred##results"}{...}
 {viewerjumpto "Examples" "conformalpred##examples"}{...}
@@ -38,20 +38,20 @@
 {pstd}
 {cmd:conformalpred} adds distribution-free prediction intervals to an
 ordinary {help regress} or {help poisson} fit.  It randomly splits the
-estimation sample into a training half and a calibration half, refits the
-model on the training half, measures how wrong those predictions are on the
-calibration half, and then puts a band of plus or minus the calibration
-quantile of those errors around every prediction.  The result is a pair of
-new variables, {cmd:cp_lower} and {cmd:cp_upper} (or your {cmd:prefix()}),
-that contain the interval bounds for every observation the model can predict
-for, including observations with a missing outcome, which makes
-out-of-sample scoring easy.
+estimation sample into a training part and a calibration part (half each by
+default), refits the model on the training part, measures the absolute
+prediction errors on the calibration part, and puts a band of plus or minus
+the calibration quantile of those errors around every prediction.  Two new
+variables, {cmd:cp_lower} and {cmd:cp_upper} (or your {cmd:prefix()}),
+contain the interval bounds for every observation the model can predict for.
+That includes observations with a missing outcome, so you can score a
+holdout.
 
 {pstd}
 Unlike the textbook prediction interval from {cmd:predict, stdf}, the
 conformal interval does not assume normal, homoskedastic errors.  Its
-stated coverage holds in finite samples for {it:any} error distribution,
-so long as the new observations are exchangeable with (drawn like) the
+stated coverage holds in finite samples for any error distribution,
+as long as the new observations are exchangeable with (drawn like) the
 calibration data.  This is the split-conformal method, introduced as the inductive
 confidence machine by Papadopoulos et al. (2002) and studied for regression by
 Lei et al. (2018).  Shafer and Vovk (2008) give a tutorial on conformal
@@ -68,12 +68,12 @@ each of the 100.  Because the new point is statistically indistinguishable
 from the calibration points, its error is equally likely to have any rank
 among the 100, whether rank 1, rank 50, or rank 100.  So the chance that
 the new error exceeds the 90th-smallest calibration error is at most about
-10 percent, {it:whatever} the error distribution looks like.  Turning that
-around: an interval of plus-or-minus the ceil((1-alpha)(n+1))-th smallest
+10 percent, whatever the error distribution looks like.  It follows that
+an interval of plus-or-minus the ceil((1-alpha)(n+1))-th smallest
 calibration error covers the new outcome with probability at least 1-alpha.
-The argument needs no normality, no symmetry, and no variance formula, only
-the ranks, which is why the coverage result is exact in finite samples and
-free of distributional assumptions.
+The argument uses only the ranks.  It does not assume normal or symmetric
+errors and does not need a variance formula, so the coverage result is exact
+in finite samples and free of distributional assumptions.
 
 
 {marker options}{...}
@@ -88,7 +88,7 @@ command; {cmd:conformalpred} passes the options to both fits.  Weights
 affect the fits only: the calibration quantile counts each observation once.
 It may not contain {cmd:if} or {cmd:in}; restrict the data in memory first.
 {cmd:conformalpred} runs the command once on the full sample to fix the
-estimation sample, then refits on the training half.{p_end}
+estimation sample, then refits on the training part.{p_end}
 
 {phang}{cmd:alpha(}{it:#}{cmd:)} sets the miscoverage rate, strictly between
 0 and 1.  {cmd:alpha(0.1)} targets 90 percent coverage.  Small alphas need
@@ -128,8 +128,8 @@ exist.  Default is {cmd:cp}.{p_end}
 {p2colreset}{...}
 
 {pstd}
-After {cmd:conformalpred} runs, {cmd:e()} contains the training-half fit of the
-wrapped command, not a full-sample fit.  Refit on the full sample if you
+After {cmd:conformalpred} runs, {cmd:e()} contains the fit of the
+wrapped command on the training part, not a full-sample fit.  Refit on the full sample if you
 need full-sample coefficients afterwards.  If {cmd:conformalpred} stops with
 an error, {cmd:e()} is as it was before.
 
@@ -168,31 +168,33 @@ holdout out of the fit, but predictions and bounds are still generated):{p_end}
 {title:Remarks}
 
 {pstd}
-{bf:What the interval means.}  For {cmd:regress} the interval is centered on
+For {cmd:regress} the interval is centered on
 the linear prediction; for {cmd:poisson} it is centered on the predicted
 count (the conditional mean, {cmd:predict, n}) and brackets the observed
 count; its lower bound can be negative.  Both use symmetric absolute-error scores, so intervals have constant
 width across observations; locally adaptive widths (normalized
-scores) are a possible extension.  {cmd:logit} is deliberately excluded:
-a plus-or-minus band around a predicted probability is not a meaningful
-interval for a 0/1 outcome, and honest conformal treatment of binary
-outcomes needs conformal {it:sets}, not intervals.
+scores) are a possible extension.
 
 {pstd}
-{bf:Sample size.}  Exact coverage needs ceil((1-alpha)(n+1)) <= n
+{cmd:logit} is excluded because a plus-or-minus band around a predicted
+probability is not a meaningful interval for a 0/1 outcome.  Conformal
+prediction for a binary outcome needs prediction sets, not intervals.
+
+{pstd}
+Exact coverage needs ceil((1-alpha)(n+1)) <= n
 calibration observations, so alpha(0.1) needs at least 9 and alpha(0.05)
 at least 19.  Very small data sets (a few dozen observations) can also
 leave the training or calibration set empty after the random split, which
 is an error.
 
 {pstd}
-{bf:Randomness.}  The split is random, so Q and the bounds vary across runs
+The split is random, so Q and the bounds vary across runs
 unless you set {cmd:seed()}.  The coverage result holds on average over
 splits either way, but reproducible work should fix the seed.
 
 {pstd}
-{bf:Factor variables.}  If a level of a factor variable does not occur in the
-training half, {cmd:predict} treats that level as the base level, so the
+If a level of a factor variable does not occur in the
+training part, {cmd:predict} treats that level as the base level, so the
 bounds for its observations are centered in the wrong place.  Combine rare
 levels before you run {cmd:conformalpred}.
 
@@ -229,4 +231,4 @@ Booth, E. A., and E. Teas.  January 2027.
 {title:Author}
 
 {pstd}
-Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com), 2026.  MIT-licensed.
+Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com), 2026.  MIT-licensed.{p_end}
